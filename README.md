@@ -1,6 +1,6 @@
 # Acoustic Levitation with a Single Phased Array and Reflector
 
-This is my modified version of [SonicSurface](https://github.com/upnalab/SonicSurface) and [Ultraino / AcousticField3D](https://github.com/asiermarzo/Ultraino). I used it to levitate, move, and merge ethanol droplets with a 40 kHz ultrasonic phased array and a passive reflector. I added a reflector model to AcousticField3D, a DPCAT interface for generating coalescence sequences.
+This is my modified version of [SonicSurface](https://github.com/upnalab/SonicSurface) and [Ultraino / AcousticField3D](https://github.com/asiermarzo/Ultraino). I used a 40 kHz ultrasonic phased array and a passive reflector to levitate water and ethanol droplets, and to move and merge ethanol droplets. I added a reflector model to AcousticField3D, a DPCAT interface for generating coalescence sequences.
 
 
 
@@ -20,6 +20,21 @@ https://github.com/user-attachments/assets/fb1597d7-08d1-4e83-9249-b9a029c07611
 
 *ethanolDSPAT14*
 
+## Three Paper-Inspired Levitation and Manipulation Methods
+
+I reproduced or adapted three acoustic control strategies from the literature on the same single-sided phased array and passive reflector platform.
+
+![Comparison of time multiplexing, spatial multiplexing and DS-PAT-inspired control](docs/figures/three-acoustic-control-strategies.svg)
+
+*Original schematic comparing the three control strategies as adapted to my hardware. The illustrated channel maps and focal regions are conceptual, not simulated or measured acoustic fields.*
+
+| Method | Array control principle | Original paper (DOI) |
+| --- | --- | --- |
+| **500 Hz time multiplexing** | Alternate the full array between two single-focus phase patterns at 500 Hz; each focus uses the full aperture during its active frame. | Watanabe, Hasegawa & Abe (2018), [10.1038/s41598-018-28451-5](https://doi.org/10.1038/s41598-018-28451-5) |
+| **Spatial multiplexing** | Divide the transducers into two interleaved groups and independently focus the groups at two locations at the same time. | Andrade, Camargo & Marzo (2018), [10.1063/1.5063715](https://doi.org/10.1063/1.5063715) |
+| **DS-PAT-inspired multi-focus optimization** | Jointly optimize the phase distribution to create and reshape multiple trapping regions for droplet transport and coalescence. My DPCAT implementation adapts the original dual-sided method to a single array and reflector. | Li, Goddard, Songsaeng & Gupta (2025), [10.1016/j.ultsonch.2025.107327](https://doi.org/10.1016/j.ultsonch.2025.107327) |
+
+**Experimental observation:** Under the conditions tested on my apparatus, the 500 Hz time-multiplexing method exhibited the strongest effective trapping capability among the three approaches and was able to levitate water droplets. The DS-PAT-inspired method was also used to merge ethanol droplets. This comparison is based on observed levitation performance, not a calibrated acoustic radiation force measurement.
 
 ## 1. Purpose and Background
 
@@ -188,7 +203,7 @@ Watanabe et al. (2018) used 500 Hz time-multiplexed focusing to switch quickly b
 
 The current serial format makes the limitation clear. At 250000 baud with 8N1 framing, the shortest complete ASCII `phases=` command is 519 bytes, or at least 20.8 ms from PC to Mega. Sending the 259-byte binary frame from Mega to FPGA adds about 10.4 ms. This is before the processing overhead, so setting a 2 ms dwell in the GUI won't give 500 Hz output switching.
 
-My proposed solution is to calculate the phase frames in advance, store them on the FPGA, and use an internal timer to switch between patterns at 500 Hz. The main drawback is that changing the stored sequence may require modifying and reprogramming the FPGA firmware, which takes extra time.
+For my 500 Hz experiments, I calculate the phase frames in advance, store them on the FPGA, and use an internal timer to switch between the patterns at high speed, rather than streaming each phase frame over UART. The main drawback is that changing the stored sequence may require modifying and reprogramming the FPGA firmware, which takes extra time.
 
 Another thing to consider is the initial levitation stage. The first phase pattern should be held long enough for the droplets to become stably levitated before starting the rapid switching sequence. Once both droplets are stable, the FPGA can begin switching between the precomputed patterns for manipulation and coalescence.
 
@@ -235,5 +250,6 @@ The coalescence and switching ideas came from these papers:
 
 - Li, J., Goddard, N. J., Songsaeng, R., & Gupta, R. (2025). [*Coalescence of multiple pairs of levitated droplets using dual-side phased arrays.*](https://doi.org/10.1016/j.ultsonch.2025.107327) *Ultrasonics Sonochemistry, 116*, 107327.
 - Watanabe, A., Hasegawa, K., & Abe, Y. (2018). [*Contactless Fluid Manipulation in Air: Droplet Coalescence and Active Mixing by Acoustic Levitation.*](https://doi.org/10.1038/s41598-018-28451-5) *Scientific Reports, 8*, 10221.
+- Andrade, M. A. B., Camargo, T. S. A., & Marzo, A. (2018). [*Automatic contactless injection, transportation, merging, and ejection of droplets with a multifocal point acoustic levitator.*](https://doi.org/10.1063/1.5063715) *Review of Scientific Instruments, 89*, 125105.
 
 Keep the upstream copyright and license notices with any redistributed code. See `THIRD_PARTY_NOTICES.md` where included.
