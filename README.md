@@ -1,10 +1,16 @@
 # Acoustic Levitation with a Single Phased Array and Reflector
 
 This is my modified version of [SonicSurface](https://github.com/upnalab/SonicSurface) and [Ultraino / AcousticField3D](https://github.com/asiermarzo/Ultraino). I used it to levitate, move, and merge ethanol droplets with a 40 kHz ultrasonic phased array and a passive reflector. I added a reflector model to AcousticField3D, a DPCAT interface for generating coalescence sequences.
-https://github.com/user-attachments/assets/2e53905d-a294-44f7-abc3-df9246a89f25
-**500Hz,water**
-https://github.com/user-attachments/assets/6da2bfe2-bf5c-4948-9b1f-93ed61c47fde
-**DSPAT,ethanol**
+
+
+
+https://github.com/user-attachments/assets/30df9197-4011-45ec-b20d-982c457db987
+*water500Hz1735*
+
+
+https://github.com/user-attachments/assets/fb1597d7-08d1-4e83-9249-b9a029c07611
+*ethanolDSPAT14*
+
 
 ## 1. Purpose and Background
 
